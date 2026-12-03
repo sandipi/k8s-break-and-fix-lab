@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-demo
+  template:
+    metadata:
+      labels:
+        app: storage-demo
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "started at $(date) by $HOSTNAME" >> /data/pvc.log
+          echo "started at $(date) by $HOSTNAME" >> /cache/emptydir.log
+          sleep 3600
+        volumeMounts:
+        - name: persistent
+          mountPath: /data
+        - name: temp
+          mountPath: /cache
+      volumes:
+      - name: persistent
+        persistentVolumeClaim:
+          claimName: data-pvc
+      - name: temp
+        emptyDir: {}
