@@ -1,0 +1,8 @@
+Release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }}.
+
+Check the app:
+  kubectl get pods -l app={{ .Release.Name }}-web
+
+Test RBAC (read-only ServiceAccount):
+  kubectl auth can-i list pods   --as=system:serviceaccount:{{ .Release.Namespace }}:{{ .Release.Name }}-viewer
+  kubectl auth can-i delete pods --as=system:serviceaccount:{{ .Release.Namespace }}:{{ .Release.Name }}-viewer
